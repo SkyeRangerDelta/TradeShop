@@ -41,6 +41,7 @@ import org.shanerx.tradeshop.player.JoinEventListener;
 import org.shanerx.tradeshop.player.Permissions;
 import org.shanerx.tradeshop.shop.ShopSign;
 import org.shanerx.tradeshop.shop.ShopStorage;
+import org.shanerx.tradeshop.shop.listeners.GriefPreventionListener;
 import org.shanerx.tradeshop.shop.listeners.PaperShopProtectionListener;
 import org.shanerx.tradeshop.shop.listeners.ShopCreateListener;
 import org.shanerx.tradeshop.shop.listeners.ShopProtectionListener;
@@ -153,8 +154,17 @@ public class TradeShop extends JavaPlugin {
         pm.registerEvents(new ShopRestockListener(this), this);
         pm.registerEvents(new SuccessfulTradeEventListener(this), this);
 
-        if (getServer().getVersion().toLowerCase().contains("paper")) {
-            pm.registerEvents(new PaperShopProtectionListener(), this);
+        pm.registerEvents(new PaperShopProtectionListener(), this);
+
+        if (pm.getPlugin("GriefPrevention") != null) {
+            try {
+                // Listener is only loaded if the GriefPrevention version in use has the event it relies on
+                Class.forName("me.ryanhamshire.GriefPrevention.events.ClaimPermissionCheckEvent");
+                pm.registerEvents(new GriefPreventionListener(), this);
+                getLogger().info("GriefPrevention found, shop signs inside claims can be used by everyone.");
+            } catch (ClassNotFoundException | LinkageError e) {
+                getLogger().warning("GriefPrevention found but its version is not supported by the TradeShop hook, shops inside claims may not be usable by untrusted players.");
+            }
         }
 
         getCommand("tradeshop").setExecutor(new CommandCaller(this));

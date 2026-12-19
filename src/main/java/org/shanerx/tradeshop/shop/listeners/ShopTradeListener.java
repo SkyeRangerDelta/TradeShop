@@ -36,6 +36,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -81,6 +82,18 @@ public class ShopTradeListener extends Utils implements Listener {
             s = (Sign) e.getClickedBlock().getState();
             type = ShopType.getType(s);
         } else {
+            return;
+        }
+
+        // A right click on a shop sign always belongs to the shop. Claim it before anything below can bail out,
+        // otherwise the server opens the sign editor (or dyes/waxes the sign) and protection plugins such as
+        // GriefPrevention answer the click with their own "no permission" handling instead of a trade.
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK) {
+            e.setCancelled(true);
+        }
+
+        // The click is sent once per hand, only trade for the main hand
+        if (e.getHand() == EquipmentSlot.OFF_HAND) {
             return;
         }
 

@@ -25,11 +25,11 @@
 
 package org.shanerx.tradeshop.shop;
 
-import org.apache.commons.lang.WordUtils;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.shanerx.tradeshop.data.config.Setting;
 import org.shanerx.tradeshop.utils.objects.ObjectHolder;
+import org.shanerx.tradeshop.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -89,7 +89,7 @@ public enum ShopSettingKeys {
     }
 
     public String makeReadable() {
-        return WordUtils.capitalizeFully(name().replace("_", " "));
+        return Utils.capitalizeFully(name().replace("_", " "));
 
     }
 

@@ -27,6 +27,7 @@ package org.shanerx.tradeshop.shop;
 
 import org.bukkit.Material;
 import org.shanerx.tradeshop.TradeShop;
+import org.shanerx.tradeshop.data.config.Setting;
 import org.shanerx.tradeshop.utils.Utils;
 import org.shanerx.tradeshop.utils.debug.DebugLevels;
 import org.shanerx.tradeshop.utils.versionmanagement.Version;
@@ -49,7 +50,8 @@ enum Signs {
     WARPED_SIGN("1.16.0", "", "&0"),
     MANGROVE_SIGN("1.19.0", "", "&0"),
     CHERRY_SIGN("1.20.0", "", "&0"),
-    BAMBOO_SIGN("1.20.0", "", "&0");
+    BAMBOO_SIGN("1.20.0", "", "&0"),
+    PALE_OAK_SIGN("1.21.4", "", "&0");
 
     private final List<Integer> minVer = Arrays.asList(new Integer[3]);
     private final List<Integer> maxVer = Arrays.asList(new Integer[3]);
@@ -105,7 +107,8 @@ enum Signs {
     }
 
     public static Signs match(Material mat) {
-        return valueOf(mat.toString().replace("WALL_", ""));
+        // Covers X_SIGN, X_WALL_SIGN, X_HANGING_SIGN and X_WALL_HANGING_SIGN
+        return valueOf(mat.toString().replace("WALL_", "").replace("HANGING_", ""));
     }
 
     public String getDefaultColour() {
@@ -133,19 +136,38 @@ public class ShopSign extends Utils {
             }
 
             if (pass) {
-                signTypes.add(Material.matchMaterial(type.toString()));
-                signTypes.add(Material.matchMaterial(type.toString().toUpperCase().replace("_SIGN", "_WALL_SIGN")));
+                addSignType(type.toString());
+                addSignType(type.toString().replace("_SIGN", "_WALL_SIGN"));
                 if (version.isAtLeast(1, 20, 0)) {
-                    signTypes.add(Material.matchMaterial(type.toString().toUpperCase().replace("_SIGN", "_HANGING_SIGN")));
-                    signTypes.add(Material.matchMaterial(type.toString().toUpperCase().replace("_SIGN", "_HANGING_WALL_SIGN")));
+                    addSignType(type.toString().replace("_SIGN", "_HANGING_SIGN"));
+                    addSignType(type.toString().replace("_SIGN", "_WALL_HANGING_SIGN"));
                 }
 
             }
         }
     }
 
+    private void addSignType(String materialName) {
+        Material material = Material.matchMaterial(materialName);
+        if (material != null) signTypes.add(material);
+    }
+
     public List<Material> getSignTypes() {
         return signTypes;
+    }
+
+    /**
+     * Returns the configured text colour for the passed sign material,
+     * falling back to the built-in default when the config has no entry for it (i.e. sign types added after the config was generated)
+     *
+     * @param signMaterial material of the sign
+     * @return colour code string to prefix sign text with
+     */
+    public static String getSignColour(Material signMaterial) {
+        Signs sign = Signs.match(signMaterial);
+        String colour = Setting.SHOP_SIGN_DEFAULT_COLOURS.getMappedString(sign.name());
+
+        return colour != null ? colour : sign.getDefaultColour();
     }
 
     public static Map<String, String> getDefaultColourMap() {

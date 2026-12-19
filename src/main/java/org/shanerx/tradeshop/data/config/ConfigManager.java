@@ -28,7 +28,6 @@ package org.shanerx.tradeshop.data.config;
 import com.google.common.base.CaseFormat;
 import com.google.common.base.Charsets;
 import com.google.common.io.Files;
-import org.apache.commons.lang.Validate;
 import org.bukkit.ChatColor;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -153,7 +152,7 @@ public class ConfigManager {
     }
 
     public void save() {
-        Validate.notNull(file, "File cannot be null");
+        java.util.Objects.requireNonNull(file, "File cannot be null");
 
         if (config != null)
             try {

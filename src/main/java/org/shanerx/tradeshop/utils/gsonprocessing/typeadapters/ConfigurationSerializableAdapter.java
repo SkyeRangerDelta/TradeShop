@@ -29,6 +29,7 @@ import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
 import org.bukkit.configuration.serialization.ConfigurationSerializable;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
+import org.bukkit.inventory.ItemStack;
 import org.shanerx.tradeshop.TradeShop;
 import org.shanerx.tradeshop.utils.debug.Debug;
 import org.shanerx.tradeshop.utils.debug.DebugLevels;
@@ -43,6 +44,11 @@ public class ConfigurationSerializableAdapter implements JsonSerializer<Configur
 
     private static final String LINEFEED_ESCAPE = "##**M7a5b9c0fe874g398ff**##";
 
+    // Modern servers refuse to serialize an ItemStack with an amount above 99, but shop items regularly hold several stacks worth.
+    // Such items are serialized with an amount of 1 and their real amount is kept under this key.
+    private static final String AMOUNT_OVERRIDE_KEY = "tradeshop-amount";
+    private static final int MAX_SERIALIZABLE_AMOUNT = 99;
+
     final Type objectStringMapType = new TypeToken<Map<String, Object>>() {
     }.getType();
 
@@ -53,8 +59,14 @@ public class ConfigurationSerializableAdapter implements JsonSerializer<Configur
             JsonDeserializationContext context)
             throws JsonParseException {
         final Map<String, Object> map = new LinkedHashMap<>();
+        Integer amountOverride = null;
 
         for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject().entrySet()) {
+            if (entry.getKey().equals(AMOUNT_OVERRIDE_KEY)) {
+                amountOverride = entry.getValue().getAsInt();
+                continue;
+            }
+
             try {
                 final JsonElement value = entry.getValue();
                 final String name = entry.getKey();
@@ -84,7 +96,13 @@ public class ConfigurationSerializableAdapter implements JsonSerializer<Configur
             }
         }
 
-        return ConfigurationSerialization.deserializeObject(map);
+        ConfigurationSerializable result = ConfigurationSerialization.deserializeObject(map);
+
+        if (amountOverride != null && result instanceof ItemStack) {
+            ((ItemStack) result).setAmount(amountOverride);
+        }
+
+        return result;
     }
 
     @Override
@@ -95,6 +113,14 @@ public class ConfigurationSerializableAdapter implements JsonSerializer<Configur
 
             final Map<String, Object> map = new LinkedHashMap<>();
             map.put(ConfigurationSerialization.SERIALIZED_TYPE_KEY, ConfigurationSerialization.getAlias(src.getClass()));
+
+            if (src instanceof ItemStack && ((ItemStack) src).getAmount() > MAX_SERIALIZABLE_AMOUNT) {
+                map.put(AMOUNT_OVERRIDE_KEY, ((ItemStack) src).getAmount());
+
+                ItemStack single = ((ItemStack) src).clone();
+                single.setAmount(1);
+                src = single;
+            }
 
             for (Map.Entry<String, Object> entry : src.serialize().entrySet()) {
                 JsonElement value = context.serialize(entry.getValue());

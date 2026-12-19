@@ -35,10 +35,9 @@ public class PaperShopProtectionListener implements Listener {
     public PaperShopProtectionListener() {
     }
 
-    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    // LOWEST so the editor is refused before protection plugins get to evaluate (and message the player about) the edit
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onSignEdit(PlayerOpenSignEvent e) {
-        if (e.isCancelled()) return;
-
         if (ShopType.isShop(e.getSign())) e.setCancelled(true);
     }
 }

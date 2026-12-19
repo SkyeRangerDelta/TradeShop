@@ -27,9 +27,6 @@ package org.shanerx.tradeshop.data.storage;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang.NotImplementedException;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
@@ -104,7 +101,7 @@ public class DataStorage extends Utils {
             Bukkit.getServer().getWorlds().forEach((w) -> {
                 File[] list = JsonShopConfiguration.getFilesInFolder(w.getName());
                 if (list != null && list.length > 0) {
-                    errFiles.addAll(Arrays.stream(list).filter((f) -> FilenameUtils.getExtension(f.getName()).toLowerCase().contains("err")).collect(Collectors.toList()));
+                    errFiles.addAll(Arrays.stream(list).filter((f) -> f.getName().substring(f.getName().lastIndexOf('.') + 1).toLowerCase().contains("err")).collect(Collectors.toList()));
                 }
             });
 
@@ -116,7 +113,7 @@ public class DataStorage extends Utils {
                 if (list != null && list.length > 0) {
                     Arrays.stream(list).forEach((f) -> {
                         try {
-                            String fileStr = FileUtils.readFileToString(f, StandardCharsets.UTF_8),
+                            String fileStr = new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8),
                                     correctedString = fileStr.split(BROKEN_JSON_START)[0];
                             if (correctedString.length() < fileStr.length()) {
                                 correctedFiles.put(f, correctedString);
@@ -172,7 +169,7 @@ public class DataStorage extends Utils {
 
             return errFiles.size() < 1;
         }
-        throw new NotImplementedException("Data storage type " + dataType + " has not been implemented yet.");
+        throw new UnsupportedOperationException("Data storage type " + dataType + " has not been implemented yet.");
     }
 
     public Shop loadShopFromSign(ShopLocation sign) {
@@ -240,7 +237,7 @@ public class DataStorage extends Utils {
                     break;
                 case SQLITE:
                     //TODO add SQLITE support
-                    throw new NotImplementedException("SQLITE for getShopCountInWorld has not been implemented yet.");
+                    throw new UnsupportedOperationException("SQLITE for getShopCountInWorld has not been implemented yet.");
             }
         });
         return count.get();
@@ -280,7 +277,7 @@ public class DataStorage extends Utils {
         if (dataType == DataType.FLATFILE) {
             return new JsonPlayerConfiguration(uuid);
         }
-        throw new NotImplementedException("Data storage type " + dataType + " has not been implemented yet.");
+        throw new UnsupportedOperationException("Data storage type " + dataType + " has not been implemented yet.");
     }
 
     protected ShopConfiguration getShopConfiguration(Chunk chunk) {
@@ -291,14 +288,14 @@ public class DataStorage extends Utils {
         if (dataType == DataType.FLATFILE) {
             return new JsonShopConfiguration(chunk);
         }
-        throw new NotImplementedException("Data storage type " + dataType + " has not been implemented yet.");
+        throw new UnsupportedOperationException("Data storage type " + dataType + " has not been implemented yet.");
     }
 
     protected boolean chunkExists(ShopChunk chunk) {
         if (dataType == DataType.FLATFILE) {
             return JsonShopConfiguration.doesConfigExist(chunk);
         }
-        throw new NotImplementedException("Data storage type " + dataType + " has not been implemented yet.");
+        throw new UnsupportedOperationException("Data storage type " + dataType + " has not been implemented yet.");
     }
 
     protected LinkageConfiguration getLinkageConfiguration(World w) {
@@ -313,7 +310,7 @@ public class DataStorage extends Utils {
             return linkCache.getIfPresent(w);
 
 
-        throw new NotImplementedException("Data storage type " + dataType + " has not been implemented yet.");
+        throw new UnsupportedOperationException("Data storage type " + dataType + " has not been implemented yet.");
     }
 }
 

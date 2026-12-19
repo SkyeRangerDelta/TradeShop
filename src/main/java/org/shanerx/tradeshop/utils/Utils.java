@@ -38,7 +38,6 @@ import org.bukkit.event.block.SignChangeEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.material.MaterialData;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.shanerx.tradeshop.TradeShop;
 import org.shanerx.tradeshop.data.config.Message;
@@ -74,6 +73,25 @@ import java.util.UUID;
  * designed with the DRY concept in mind.
  */
 public class Utils {
+
+    /**
+     * Lower-cases the text and capitalizes the first letter of every space separated word.
+     *
+     * @param text text to convert, i.e. "DARK OAK SIGN"
+     * @return converted text, i.e. "Dark Oak Sign"
+     */
+    public static String capitalizeFully(String text) {
+        if (text == null || text.isEmpty()) return text;
+
+        StringBuilder sb = new StringBuilder(text.length());
+        boolean capitalizeNext = true;
+        for (char c : text.toLowerCase().toCharArray()) {
+            sb.append(capitalizeNext ? Character.toTitleCase(c) : c);
+            capitalizeNext = Character.isWhitespace(c);
+        }
+
+        return sb.toString();
+    }
 
     private final UUID KOPUUID = UUID.fromString("daf79be7-bc1d-47d3-9896-f97b8d4cea7d");
     private final UUID LORIUUID = UUID.fromString("e296bc43-2972-4111-9843-48fc32302fd4");
@@ -148,19 +166,16 @@ public class Utils {
     public boolean itemCheck(ItemStack itm1, ItemStack itm2) {
         int i1 = itm1.getAmount(), i2 = itm2.getAmount();
         ItemMeta temp1 = itm1.getItemMeta();
-        MaterialData temp11 = itm1.getData();
         boolean ret;
         itm1.setAmount(1);
         itm2.setAmount(1);
 
         if (!itm1.hasItemMeta() && itm2.hasItemMeta()) {
             itm1.setItemMeta(itm2.getItemMeta());
-            itm1.setData(itm2.getData());
         }
         ret = itm1.equals(itm2);
 
         itm1.setItemMeta(temp1);
-        itm1.setData(temp11);
         itm1.setAmount(i1);
         itm2.setAmount(i2);
         return ret;

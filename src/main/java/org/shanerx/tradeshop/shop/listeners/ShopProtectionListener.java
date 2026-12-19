@@ -171,10 +171,7 @@ public class ShopProtectionListener extends Utils implements Listener {
                 if (!Setting.findSetting(ShopType.getType((Sign) b.getState()).name() + "SHOP_EXPLODE".toUpperCase()).getBoolean()) {
                     i.remove();
 
-                    if (plugin.getVersion().isBelow(1, 14)) {
-                        org.bukkit.material.Sign s = (org.bukkit.material.Sign) b.getState().getData();
-                        toRemove.add(b.getRelative(s.getAttachedFace()));
-                    } else if (b.getType().toString().contains("WALL_SIGN")) {
+                    if (b.getType().toString().contains("WALL_SIGN")) {
                         BlockData data = b.getBlockData();
                         if (data instanceof Directional)
                             toRemove.add(b.getRelative(((Directional) data).getFacing().getOppositeFace()));
